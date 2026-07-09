@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Shroud — PII redaction & tokenization for developer teams</title>
+  <meta name="description" content="Shroud is a drop-in HTTP API that detects and redacts PII, PHI and PCI data from arbitrary strings, JSON payloads, and log streams — before they hit your logs or your LLM prompts." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #05060a;
+      --panel: rgba(148, 163, 184, 0.05);
+      --line: rgba(148, 163, 184, 0.14);
+      --ink: #e6ebf5;
+      --muted: #8a94a8;
+      --accent: #7ee0c6;
+      --danger: #ff6b7a;
+      --amber: #f5b942;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(1000px 700px at 80% -10%, rgba(126,224,198,0.08), transparent 60%), var(--bg);
+      color: var(--ink);
+      font-family: Inter, system-ui, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+    header {
+      padding: 20px 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo { font-weight: 800; letter-spacing: -0.02em; font-size: 20px; }
+    nav a { margin-left: 26px; color: var(--muted); font-size: 14px; font-weight: 500; }
+    nav a:hover { color: var(--ink); text-decoration: none; }
+    .hero { padding: 100px 0 80px; text-align: left; }
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+    h1 {
+      font-size: clamp(38px, 6vw, 66px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.02;
+      margin: 0 0 24px;
+    }
+    h1 .strike { text-decoration: line-through; color: var(--muted); }
+    .sub {
+      font-size: clamp(17px, 1.6vw, 21px);
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 0 40px;
+    }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block;
+      padding: 14px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .btn:hover { transform: translateY(-1px); text-decoration: none; }
+    .btn-primary { background: var(--accent); color: #05130f; }
+    .btn-ghost { background: transparent; border-color: var(--line); color: var(--ink); }
+
+    .demo {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 26px;
+      margin: 40px 0 100px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 14px;
+      overflow-x: auto;
+    }
+    .demo-lbl { color: var(--muted); font-size: 11px; letter-spacing: 0.18em; margin-bottom: 8px; }
+    .before .pii { background: rgba(255,107,122,0.14); color: var(--danger); padding: 1px 4px; border-radius: 3px; }
+    .arrow { color: var(--muted); text-align: center; padding: 12px 0; }
+    .after .token { background: rgba(126,224,198,0.14); color: var(--accent); padding: 1px 4px; border-radius: 3px; }
+
+    section { padding: 80px 0; border-top: 1px solid var(--line); }
+    .section-eyebrow {
+      font-family: "JetBrains Mono", monospace;
+      color: var(--accent);
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    h2 {
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 20px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      margin-top: 40px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 26px;
+    }
+    .card h3 { margin: 0 0 10px; font-size: 18px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    pre.code {
+      background: #08090f;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 22px 24px;
+      overflow-x: auto;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #d0d8ea;
+    }
+    .code .k { color: #b98cff; }
+    .code .s { color: #ffd166; }
+    .code .c { color: #6c7690; font-style: italic; }
+    .code .fn { color: #7ee0c6; }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 40px;
+    }
+    .price {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .price.hi { border-color: var(--accent); box-shadow: 0 0 40px -20px var(--accent); }
+    .price h3 { margin: 0 0 8px; font-size: 15px; letter-spacing: 0.02em; color: var(--muted); font-weight: 600; }
+    .amount { font-size: 32px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .price ul { list-style: none; padding: 0; margin: 16px 0 0; }
+    .price li { color: var(--muted); font-size: 13px; padding: 4px 0; }
+
+    footer {
+      padding: 40px 0 60px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+    }
+    @media (max-width: 720px) {
+      .grid-3, .pricing-grid { grid-template-columns: 1fr; }
+      nav a { margin-left: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="container">
+    <div class="logo">SHROUD</div>
+    <nav>
+      <a href="#how">How</a>
+      <a href="#docs">Docs</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#security">Security</a>
+      <a href="#" class="btn btn-primary" style="padding: 8px 14px; font-size: 14px;">Sign up</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="hero">
+      <div class="eyebrow">Developer-first PII infrastructure</div>
+      <h1>Ship faster.<br />Log everything.<br /><span class="strike">Leak nothing.</span></h1>
+      <p class="sub">
+        Shroud is a drop-in HTTP API that scrubs PII, PHI and PCI data from
+        arbitrary strings, JSON payloads, and log streams — before they hit
+        your logs, your warehouse, or your LLM prompts. One endpoint, 28
+        detectors, sub-15 ms p95.
+      </p>
+      <div class="cta-row">
+        <a href="#" class="btn btn-primary">Start free — 100 K chars/mo</a>
+        <a href="#how" class="btn btn-ghost">See how it works</a>
+      </div>
+    </div>
+
+    <div class="demo">
+      <div class="demo-lbl">BEFORE</div>
+      <div class="before">
+        <span class="pii">user@acme.com</span> paid <span class="pii">$9,432</span> with card <span class="pii">4111 1111 1111 1111</span> — MRN <span class="pii">8471293</span>
+      </div>
+      <div class="arrow">↓ shroud.redact(…)</div>
+      <div class="demo-lbl">AFTER</div>
+      <div class="after">
+        <span class="token">[EMAIL]</span> paid <span class="token">[AMOUNT]</span> with card <span class="token">[CARD]</span> — MRN <span class="token">[MRN]</span>
+      </div>
+    </div>
+  </div>
+
+  <section id="how">
+    <div class="container">
+      <div class="section-eyebrow">How it works</div>
+      <h2>Three tiers of detection in ~15 ms.</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Tier 1 — Regex + checksums</h3>
+          <p>Hand-tuned patterns for 28 categories, validated by Luhn, MRZ, IBAN mod-97 and friends. Handles 85 % of hits at 2 ms/KB. Written in Rust.</p>
+        </div>
+        <div class="card">
+          <h3>Tier 2 — Distilled classifier</h3>
+          <p>A 60 MB distilled BERT catches contextual names, addresses, prescription narratives. 8 ms/KB on L4, 6× on CPU.</p>
+        </div>
+        <div class="card">
+          <h3>Tier 3 — Teacher pass</h3>
+          <p>Opt-in audit against a larger model for high-stakes payloads. Adds ~180 ms. Off by default.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="docs">
+    <div class="container">
+      <div class="section-eyebrow">The 60-second integration</div>
+      <h2>One SDK call. One HTTP round-trip.</h2>
+      <pre class="code">
+<span class="c"># pip install shroud</span>
+<span class="k">from</span> shroud <span class="k">import</span> Client
+
+shroud = <span class="fn">Client</span>(api_key=<span class="s">"sk_live_…"</span>)
+clean = shroud.<span class="fn">redact</span>(<span class="s">"user@acme.com paid $9,432 with card 4111 1111 1111 1111"</span>)
+<span class="c"># → "[EMAIL] paid [AMOUNT] with card [CARD]"</span>
+</pre>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="container">
+      <div class="section-eyebrow">Pricing</div>
+      <h2>Usage-based, developer-friendly.</h2>
+      <div class="pricing-grid">
+        <div class="price">
+          <h3>Hobby</h3>
+          <div class="amount">$0</div>
+          <ul>
+            <li>100 K chars/mo</li>
+            <li>Redact-only</li>
+            <li>Community support</li>
+          </ul>
+        </div>
+        <div class="price hi">
+          <h3>Startup</h3>
+          <div class="amount">$49<span style="font-size:14px;color:var(--muted);"> /mo</span></div>
+          <ul>
+            <li>5 M chars/mo</li>
+            <li>Redact + tokenize</li>
+            <li>Email support</li>
+            <li>One workspace</li>
+          </ul>
+        </div>
+        <div class="price">
+          <h3>Team</h3>
+          <div class="amount">$299<span style="font-size:14px;color:var(--muted);"> /mo</span></div>
+          <ul>
+            <li>50 M chars/mo</li>
+            <li>HIPAA BAA</li>
+            <li>SSO + SCIM</li>
+            <li>Audit export</li>
+          </ul>
+        </div>
+        <div class="price">
+          <h3>Enterprise</h3>
+          <div class="amount">Custom</div>
+          <ul>
+            <li>Unmetered</li>
+            <li>VPC / on-prem</li>
+            <li>Custom detectors</li>
+            <li>DPA + BAA</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="security">
+    <div class="container">
+      <div class="section-eyebrow">Security</div>
+      <h2>Built for teams the auditor takes seriously.</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>SOC 2 Type II</h3>
+          <p>Type I complete Q1 2026. Type II audit in flight; expected Q4 2026.</p>
+        </div>
+        <div class="card">
+          <h3>HIPAA-ready</h3>
+          <p>Business Associate Agreement available on Team tier and above.</p>
+        </div>
+        <div class="card">
+          <h3>Regional isolation</h3>
+          <p>us-east / eu-central / ap-south. Payloads never cross regions.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="container">
+    <div>© 2026 Shroud, Inc. — Bengaluru · Berlin</div>
+    <div><a href="mailto:hi@shroud.dev">hi@shroud.dev</a> · <a href="mailto:security@shroud.dev">security@shroud.dev</a></div>
+  </footer>
+</body>
+</html>
