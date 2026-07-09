@@ -5,7 +5,7 @@
 **PII redaction & tokenization API for developer teams.**
 Ship faster. Log everything. Leak nothing.
 
-`shroud.dev` · [docs](docs/quickstart.md) · [api reference](docs/api.md) · [security](docs/security.md)
+[**live site**](https://shroud-site.pages.dev) · [docs](docs/quickstart.md) · [api reference](docs/api.md) · [security](docs/security.md)
 
 </div>
 
